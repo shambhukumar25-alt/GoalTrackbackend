@@ -1,0 +1,11 @@
+const { z, id, idParam, date, pageQuery, trimmed } = require('./common');
+const { ROLES, USER_STATUS, GOAL_STATUS, LEAVE_STATUS } = require('../config/constants');
+exports.createUser = { body: z.object({ name: trimmed(120), email: z.string().trim().toLowerCase().email().max(254), role: z.enum(ROLES), joiningDate: date.optional() }) };
+exports.updateUser = { params: idParam, body: z.object({ name: trimmed(120).optional(), joiningDate: date.optional() }).refine((o) => Object.keys(o).length, 'No fields to update') };
+exports.status = { params: idParam, body: z.object({ status: z.enum(USER_STATUS) }) };
+exports.role = { params: idParam, body: z.object({ role: z.enum(ROLES) }) };
+exports.listUsers = { query: z.object({ ...pageQuery, role: z.enum(ROLES).optional(), status: z.enum(USER_STATUS).optional(), search: z.string().max(100).optional() }) };
+exports.goals = { query: z.object({ ...pageQuery, status: z.enum(GOAL_STATUS).optional(), studentId: id.optional(), ownerRole: z.enum(['student', 'mentor', 'superMentor']).optional() }) };
+exports.leaves = { query: z.object({ ...pageQuery, status: z.enum(LEAVE_STATUS).optional(), studentId: id.optional() }) };
+exports.setting = { params: z.object({ key: z.string().regex(/^[a-zA-Z0-9_.-]{1,64}$/) }), body: z.object({ value: z.any() }) };
+exports.audit = { query: z.object({ ...pageQuery, entityType: z.string().max(40).optional(), action: z.string().max(60).optional(), performedBy: id.optional(), from: date.optional(), to: date.optional() }) };
